@@ -1,0 +1,71 @@
+# --- Environment & Secrets ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+secrets.json
+credentials.json
+
+# --- Dependencies & Virtual Environments ---
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Python
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Java / JVM
+target/
+.gradle/
+build/
+
+# Go / PHP / Ruby
+vendor/
+
+# --- Build Outputs & Cache ---
+dist/
+out/
+.cache/
+*.tsbuildinfo
+
+# --- Logs & Runtime Data ---
+logs/
+*.log
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# --- Local Databases & Uploads ---
+*.sqlite
+*.sqlite3
+*.db
+uploads/
+tmp/
+temp/
+
+# --- Testing & Coverage ---
+coverage/
+.nyc_output/
+htmlcov/
+.coverage
+
+# --- OS & IDE Files ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
