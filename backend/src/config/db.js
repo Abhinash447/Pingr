@@ -1,11 +1,7 @@
-const { Pool } = require("pg");
+import pg from "pg";
 
-// For Production
-// const pool = new Pool({
-//     connectionString: process.env.DATABASE_URL,
-// });
+const { Pool } = pg;
 
-// For Local server
 const pool = new Pool({
   user: "postgres",
   host: "localhost",
@@ -16,18 +12,15 @@ const pool = new Pool({
 
 async function checkConnection() {
   try {
-    await pool.connect();
+    const client = await pool.connect();
     console.log("PSQL Connected Successfully!");
-
-    // const res = await pool.query("SELECT NOW()");
-    // console.log(res.rows[0]);
+    client.release();
   } catch (error) {
-    console.error("Database Error", error.message);
+    console.error("Database Error:", error.message);
+    process.exit(1);
   }
 }
 
 checkConnection();
 
-module.exports = pool;
-
-// table name 
+export default pool;
