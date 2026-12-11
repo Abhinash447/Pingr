@@ -1,4 +1,8 @@
 import "./config/env.js";
+
+import fs from "fs";
+import path from "path";
+
 import express, { urlencoded } from "express";
 import pool from "./config/db.js";
 import { clerkMiddleware } from "@clerk/express";
@@ -8,6 +12,8 @@ import cors from "cors"
 const app = express();
 const PORT = process.env.PORT;
 const FRONTEND_URL = process.env.FRONTEND_URL;
+
+const publicDir = path.join(process.cwd(), "public");
 
 
 app.use(express.json({ urlencoded: true }));
@@ -23,6 +29,19 @@ app.get("/health", async (req, res) => {
         res.status(503).json({ ok: false, database: "unavailable" });
     }
 });
+
+// If the public directory exists, serve the static files
+// This is for production build
+if (fs.existsSync(publicDir)) {
+    app.use(express.static(publicDir))
+
+    app.get("/{*any}", (req, res, next) => {
+        res.sendFile(
+            path.join(publicDir, "index.html"),
+            (err) => next(err)
+        );
+    });
+}
 
 app.listen(PORT, () => {
     console.log(`Server is listing on PORT ${PORT}`)
