@@ -7,6 +7,7 @@ import express, { urlencoded } from "express";
 import pool from "./config/db.js";
 import { clerkMiddleware } from "@clerk/express";
 import cors from "cors"
+import job from "./lib/cron.js";
 
 
 const app = express();
@@ -44,5 +45,6 @@ if (fs.existsSync(publicDir)) {
 }
 
 app.listen(PORT, () => {
-    console.log(`Server is listing on PORT ${PORT}`)
+    console.log(`Server is listing on PORT ${PORT}`);
+    if (process.env.NODE_ENV==="production") job.start();
 });
