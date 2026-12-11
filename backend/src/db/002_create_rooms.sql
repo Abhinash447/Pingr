@@ -1,5 +1,5 @@
-CREATE TABLE rooms (
-  id         BIGSERIAL PRIMARY KEY,
-  name       VARCHAR(100) UNIQUE NOT NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
+-- CREATE TABLE rooms (
+--   id         BIGSERIAL PRIMARY KEY,
+--   name       VARCHAR(100) UNIQUE NOT NULL,
+--   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+-- );
