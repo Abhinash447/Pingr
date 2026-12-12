@@ -10,6 +10,8 @@ import cors from "cors";
 import job from "./lib/cron.js";
 import clerkWebhook from "./webhooks/clerks.webhook.js";
 
+import authRoutes from "./routes/auth.routes.js";
+
 const app = express();
 
 const PORT = process.env.PORT || 5000;
@@ -54,6 +56,8 @@ app.get("/health", async (req, res) => {
     });
   }
 });
+
+app.use("/api/auth", authRoutes);
 
 // Static files
 if (fs.existsSync(publicDir)) {
