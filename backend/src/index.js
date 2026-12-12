@@ -12,9 +12,8 @@ import clerkWebhook from "./webhooks/clerks.webhook.js";
 
 import authRoutes from "./routes/auth.routes.js";
 import messageRoutes from "./routes/message.routes.js";
+import { app, server } from "./lib/socket.js";
 
-
-const app = express();
 
 const PORT = process.env.PORT || 5000;
 const FRONTEND_URL = process.env.FRONTEND_URL;
@@ -71,7 +70,7 @@ if (fs.existsSync(publicDir)) {
   });
 }
 
-app.listen(PORT, () => {
+server.listen(PORT, () => {
   console.log(`Server is listening on PORT ${PORT}`);
 
   if (process.env.NODE_ENV === "production") {

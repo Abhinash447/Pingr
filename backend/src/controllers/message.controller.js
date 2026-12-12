@@ -1,6 +1,7 @@
 import pool from "../config/db.js";
 import { hasImageKitConfig, uploadChatMedia } from "../lib/imagekit.js";
 import { upload } from "../middleware/upload.middleware.js";
+import { io, getReceiverSocketId } from "../lib/socket.js";
 
 export async function getUsersForSidebar(req, res) {
   try {
@@ -107,6 +108,14 @@ export async function sendMessage(req, res) {
        RETURNING *`,
       [senderId, receiverId, text || null, image || null, video || null],
     );
+
+    const newMessage = result.rows[0];
+
+    const receiverSocketId = getReceiverSocketId(receiverId);
+    // Only send the message in real time if user is online
+    if (receiverSocketId) {
+      io.to(receiverSocketId).emit("newMessage", newMessage);
+    }
 
     res.status(201).json(result.rows[0]);
   } catch (error) {
