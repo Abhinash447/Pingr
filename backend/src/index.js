@@ -11,6 +11,8 @@ import job from "./lib/cron.js";
 import clerkWebhook from "./webhooks/clerks.webhook.js";
 
 import authRoutes from "./routes/auth.routes.js";
+import messageRoutes from "./routes/message.routes.js";
+
 
 const app = express();
 
@@ -58,6 +60,7 @@ app.get("/health", async (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("api/messages", messageRoutes);
 
 // Static files
 if (fs.existsSync(publicDir)) {

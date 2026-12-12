@@ -13,12 +13,14 @@
   },
   "dependencies": {
     "@clerk/express": "^2.1.106",
+    "@imagekit/nodejs": "^7.15.0",
     "@neon/config": "^1.14.20",
     "@neon/env": "^2.1.23",
     "cors": "^2.8.6",
     "cron": "^4.4.2",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
+    "multer": "^2.5.0",
     "ngrok": "^5.0.0-beta.2",
     "pg": "^8.23.1",
     "socket.io": "^4.8.4"
