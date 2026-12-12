@@ -3,56 +3,71 @@ import "./config/env.js";
 import fs from "fs";
 import path from "path";
 
-import express, { urlencoded } from "express";
+import express from "express";
 import pool from "./config/db.js";
 import { clerkMiddleware } from "@clerk/express";
-import cors from "cors"
+import cors from "cors";
 import job from "./lib/cron.js";
 import clerkWebhook from "./webhooks/clerks.webhook.js";
 
-// It's important that you don't parse the webhook event data, it should be in the row format
-
 const app = express();
-const PORT = process.env.PORT;
+
+const PORT = process.env.PORT || 5000;
 const FRONTEND_URL = process.env.FRONTEND_URL;
 
 const publicDir = path.join(process.cwd(), "public");
 
+// 1. CORS
+app.use(cors({origin: FRONTEND_URL,credentials: true}));
 
-app.use(express.json({ urlencoded: true }));
-app.use(cors({ origin: FRONTEND_URL, credentials: true }));
-app.use(clerkMiddleware());
-
+// 2. Clerk webhook FIRST (raw body required)
 app.use(
   "/api/webhooks/clerk",
   express.raw({ type: "application/json" }),
   clerkWebhook,
 );
 
+// 3. JSON parser for other routes
+app.use(express.json());
+
+// 4. URL encoded parser if needed
+app.use(express.urlencoded({ extended: true }));
+
+// 5. Clerk middleware
+app.use(clerkMiddleware());
+
+// Health check
 app.get("/health", async (req, res) => {
-    try {
-        await pool.query("SELECT 1");
-        res.status(200).json({ ok: true, database: "connected" });
-    } catch (error) {
-        console.error("Database health check failed:", error.message);
-        res.status(503).json({ ok: false, database: "unavailable" });
-    }
+  try {
+    await pool.query("SELECT 1");
+
+    res.status(200).json({
+      ok: true,
+      database: "connected",
+    });
+  } catch (error) {
+    console.error("Database health check failed:", error.message);
+
+    res.status(503).json({
+      ok: false,
+      database: "unavailable",
+    });
+  }
 });
 
-// If the public directory exists, serve the static files
-// This is for production build
+// Static files
 if (fs.existsSync(publicDir)) {
-    app.use(express.static(publicDir))
+  app.use(express.static(publicDir));
 
-    app.get("/{*any}", (req, res, next) => {
-        res.sendFile(
-            path.join(publicDir, "index.html"),
-            (err) => next(err)
-        );
-    });
+  app.get("/{*any}", (req, res, next) => {
+    res.sendFile(path.join(publicDir, "index.html"), (err) => next(err));
+  });
 }
 
 app.listen(PORT, () => {
-    console.log(`Server is listing on PORT ${PORT}`);
-    if (process.env.NODE_ENV==="production") job.start();
+  console.log(`Server is listening on PORT ${PORT}`);
+
+  if (process.env.NODE_ENV === "production") {
+    job.start();
+  }
 });
