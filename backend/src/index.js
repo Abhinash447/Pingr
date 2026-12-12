@@ -8,7 +8,9 @@ import pool from "./config/db.js";
 import { clerkMiddleware } from "@clerk/express";
 import cors from "cors"
 import job from "./lib/cron.js";
+import clerkWebhook from "./webhooks/clerks.webhook.js";
 
+// It's important that you don't parse the webhook event data, it should be in the row format
 
 const app = express();
 const PORT = process.env.PORT;
@@ -20,6 +22,12 @@ const publicDir = path.join(process.cwd(), "public");
 app.use(express.json({ urlencoded: true }));
 app.use(cors({ origin: FRONTEND_URL, credentials: true }));
 app.use(clerkMiddleware());
+
+app.use(
+  "/api/webhooks/clerk",
+  express.raw({ type: "application/json" }),
+  clerkWebhook,
+);
 
 app.get("/health", async (req, res) => {
     try {
